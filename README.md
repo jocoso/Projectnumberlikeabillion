@@ -1,2 +1,2 @@
 # Make me a story
-https://www.youtube.com/watch?v=FGOmSGEruh4
+[![Project Demo](https://img.youtube.com/vi/FGOmSGEruh4/0.jpg)](https://www.youtube.com/watch?v=FGOmSGEruh4)
