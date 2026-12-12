@@ -1,7 +1,7 @@
-🥪 MAKE ME A SANDWICH
+MAKE ME A SANDWICH
 A Text-Based Python Adventure Game
 
-By Mr.C
+Author: Mr.C
 
 About
 
@@ -9,55 +9,58 @@ Welcome to my kitchen.
 
 I'm hungry. I want a sandwich. But making one isn't as simple as it sounds.
 
-MAKE ME A SANDWICH is a command-line adventure game written in Python where players must navigate a kitchen, search for ingredients, manage their inventory, and assemble the perfect sandwich.
+MAKE ME A SANDWICH is a command-line adventure game written in Python. Players must navigate a kitchen, search for ingredients, manage their inventory, and assemble a sandwich by following a recipe.
 
-Explore the kitchen, interact with objects, collect ingredients, and follow the recipe to create your masterpiece.
+Explore the kitchen, interact with objects, collect ingredients, and prepare your meal.
 
-But remember: not every sandwich is created equal.
+Features
+Command-based gameplay.
+Inventory management with a two-item carrying limit.
+Ingredient searching and selection.
+Kitchen exploration and navigation.
+Recipe progression and tracking.
+Ingredient preparation and assembly.
+Three possible endings.
+Requirements
+Python 3.8 or newer.
+Terminal or command prompt.
 
-🎮 Features
-Command-Based Gameplay – Interact with the game using text commands.
-Inventory Management – Carry up to two items at a time.
-Ingredient Selection – Choose from multiple breads, vegetables, meats, spreads, and decorations.
-Kitchen Exploration – Navigate between the refrigerator and counter.
-Recipe Tracking – Keep track of your sandwich-making progress.
-Ingredient Preparation – Collect and assemble your ingredients.
-Multiple Endings – Discover one of three possible sandwich outcomes.
+No external dependencies are required.
 
-- Requirements
-Python 3.x
-A terminal or command prompt
+Installation
 
-No external Python libraries are required.
-
-- Installation
 Clone the repository:
+
 bash
 git clone https://github.com/YOUR_USERNAME/MAKE-ME-A-SANDWICH.git
 
-Navigate into the project directory:
+
+Navigate to the project directory:
+
 bash
 cd MAKE-ME-A-SANDWICH
 
+
 Run the game:
+
 bash
 python sandwich.py
 
-- Commands
+Commands
 Command	Description
 HELP	Displays available commands.
 LOOK AROUND	Examines your surroundings.
-OBSERVE	Observes your current location and inventory.
-GOTO [LOCATION]	Moves to a different location.
+OBSERVE	Displays your current location and inventory.
+GOTO [LOCATION]	Moves to another location.
 IN [LOCATION]	Checks your current location.
 SEARCHFOR [ITEM]	Searches the refrigerator for ingredients.
 SEARCH [ITEM]	Attempts to search for an ingredient.
-GET [ITEM] SELECT [OPTION]	Picks up a specific ingredient.
+GET [ITEM] SELECT [OPTION]	Collects a selected ingredient.
 PREPARE [ITEM]	Places held ingredients on the counter.
-CHECKRECIPE	Displays your sandwich recipe progress.
-EAT SANDWICH	Eats your completed sandwich.
+CHECKRECIPE	Displays recipe progress.
+EAT SANDWICH	Eats the completed sandwich.
 QUIT	Exits the game.
-- Available Ingredients
+Available Ingredients
 
 The refrigerator contains five ingredient categories.
 
@@ -67,25 +70,25 @@ Vegetable	Lettuce, Tomatoes, Spinach
 Meat	Chicken, Pork, Mystery
 Spread	Butter, Mayonnaise, Mustard
 Decoration	Olives, Pickles, Chips
-- Gameplay
+Gameplay
 
-Your objective is to successfully prepare a sandwich.
+The objective is simple: make a sandwich.
 
-To do so, you must:
+To complete the game, players must:
 
 Explore the kitchen.
-Find the refrigerator.
+Locate the refrigerator.
 Search for ingredients.
-Select the ingredients you want.
-Manage your limited inventory space.
-Bring ingredients to the counter.
-Prepare your sandwich.
+Select ingredients to collect.
+Manage inventory space.
+Transport ingredients to the counter.
+Prepare the ingredients.
 Complete the recipe.
-Eat your creation.
+Eat the sandwich.
 
-Remember: You can only carry two items at a time!
+Note: Players can only carry two items at a time.
 
-- Example Gameplay
+Example Gameplay
 text
 >: LOOK AROUND
 
@@ -115,55 +118,50 @@ You are at the counter.
 
 You place the Italian.
 
+Customization
 
-- Customization
+The project is designed to be easy to modify and expand.
 
-The game is designed to be relatively easy to modify.
+Important variables and functions:
 
-Some important variables and functions include:
+Name	Description
+MAX_HANDS	Sets the maximum inventory capacity.
+INGREDIENTS	Defines available ingredients.
+RECIPE	Defines required sandwich components.
+search_for()	Handles ingredient searching.
+get_item()	Handles ingredient collection.
+prepare()	Handles sandwich preparation.
+eat()	Handles the game's endings.
 
-MAX_HANDS – Changes the maximum inventory capacity.
-INGREDIENTS – Adds or removes available ingredients.
-RECIPE – Modifies the required sandwich components.
-search_for() – Controls ingredient searching.
-get_item() – Controls item collection.
-prepare() – Controls sandwich preparation.
-eat() – Controls the game's endings.
+Players are encouraged to experiment with new ingredients, locations, commands, and endings.
 
-Feel free to experiment, add new ingredients, create new locations, or introduce additional endings.
+Endings
 
-- Endings
-
-There are currently three possible sandwich endings:
+The game currently features three possible outcomes.
 
 Ending 1: The Masterpiece
-
 This is the best sandwich. But we can always make a better one.
-
 Ending 2: The Hygiene Check
-
 It is as good/disgusting as your general Hygene. Do with that information what you must.
-
 Ending 3: Acceptable
-
 You think this is acceptable. But I know you can do better.
-- Project Structure
+Project Structure
 text
 MAKE-ME-A-SANDWICH/
 │
 ├── sandwich.py
 └── README.md
 
-- License
+License
 
 This project is open-source. Feel free to modify, experiment with, and build upon the code.
 
-- Final Words
+Final Words
 
 Welcome to my kitchen.
 
 I'm hungry.
 
-I want to make a sandwich.
+I want a sandwich.
 
-Tell me what to do.
+Now make me one.
