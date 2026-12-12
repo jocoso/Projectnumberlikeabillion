@@ -1,5 +1,4 @@
-MAKE ME A SANDWICH
-A Text-Based Python Adventure Game
+
 
 ```
  
@@ -31,6 +30,9 @@ A Text-Based Python Adventure Game
              \`--...--~_.-~
               `--...--~
 ```
+
+MAKE ME A SANDWICH
+A Text-Based Python Adventure Game
 
 Author: Mr.C
 
