@@ -39,7 +39,7 @@
 
 Welcome to my kitchen.
 
-I'm hungry. I want a sandwich. But making one isn't as simple as it sounds.
+I'm hungry. I want a sandwich. But helping me make one isn't as simple as it sounds.
 
 **MAKE ME A SANDWICH** is a command-line adventure game written in Python. Players must navigate a kitchen, search for ingredients, manage their inventory, and assemble a sandwich by following a recipe.
 
