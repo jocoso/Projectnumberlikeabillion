@@ -1,212 +1,572 @@
+# ============================================================
+#  ===================  //
+#  MAKE ME A SANDWICH   //
+#  By Mr.C              //
+# ============================================================
+#
+# A text-based sandwich-making adventure.
+#
+# Commands:
+# CHECKRECIPE, SEARCHFOR, GET, GOTO, IN,
+# OBSERVE, LOOK AROUND, PREPARE, SELECT, EAT
+#
+# ============================================================
+
 import random
-from enum import Enum
-import threading
-import time
 
-from core.block import Block
-from core.chapter import Chapter
-from characters.player import Player
-from mechanics.option_selection import OptionSelection
-from characters.pronouns import Pronouns
-from content.narrative import Narrative
-from content.menu import Menu
+# ------------------------------------------------------------
+# GAME SETTINGS - EDIT THESE VALUES TO MODIFY THE GAME
+# ------------------------------------------------------------
 
-current_mode = "narrative"
+MAX_HANDS = 2
+
+# Available ingredients and their selections
+INGREDIENTS = {
+    "bread": ["Italian", "Wheat", "White"],
+    "vegetable": ["lettuce", "tomatoes", "spinach"],
+    "meat": ["Chicken", "Pork", "Mystery"],
+    "spread": ["Butter", "Mayonnaise", "Mustard"],
+    "decoration": ["Olives", "Pickles", "Chips"]
+}
+
+# Recipe requirements
+RECIPE = {
+    "bread": False,
+    "vegetable": False,
+    "meat": False,
+    "spread": False,
+    "extra_bread": False,
+    "decoration": False
+}
+
+# ------------------------------------------------------------
+# GAME VARIABLES
+# ------------------------------------------------------------
+
+location = "kitchen"
+inventory = []
+selected_items = {}
+prepared = []
+found_ingredients = []
+
+# ------------------------------------------------------------
+# INTRODUCTION
+# ------------------------------------------------------------
+
+def introduction():
+
+    print("""
+ //  ===================  //
+ //  MAKE ME A SANDWICH   //
+ //  By Mr.C              //
+
+Welcome to my kitchen.
+I am hungry, I want a sandwich.
+Tell me how to make a sandwich.
+
+Commands: CHECKRECIPE, SEARCHFOR, GET, GOTO,
+IN, OBSERVE, LOOK AROUND, PREPARE, SELECT, EAT
+
+Type HELP to see available commands.
+Type QUIT to exit.
+""")
+
+# ------------------------------------------------------------
+# HELP COMMAND
+# ------------------------------------------------------------
+
+def help_command():
+
+    print("""
+AVAILABLE COMMANDS:
+
+CHECKRECIPE
+    Displays your sandwich recipe.
+
+LOOK AROUND
+    Shows your surroundings.
+
+GOTO [LOCATION]
+    Move to the refrigerator or counter.
+
+SEARCHFOR [INGREDIENT]
+    Search the refrigerator for ingredients.
+
+GET [INGREDIENT] SELECT [OPTION]
+    Pick up an ingredient.
+
+PREPARE [INGREDIENT]
+    Place ingredients on the counter.
+
+OBSERVE
+    Examine your current surroundings.
+
+IN [LOCATION]
+    Check whether you are inside a location.
+
+EAT SANDWICH
+    Eat your finished sandwich.
+
+HELP
+    Displays this command list.
+
+QUIT
+    Exit the game.
+""")
+
+# ------------------------------------------------------------
+# LOOK AROUND
+# ------------------------------------------------------------
+
+def look_around():
+
+    if location == "kitchen":
+        print("You see a counter and a refrigerator.")
+
+    elif location == "refrigerator":
+        print("You are next to the refrigerator.")
+
+    elif location == "counter":
+        print("You are at the counter.")
+
+# ------------------------------------------------------------
+# GOTO COMMAND
+# ------------------------------------------------------------
+
+def goto(destination):
+
+    global location
+
+    destination = destination.lower().strip(" .")
+
+    if destination in ["refrigerator", "fridge"]:
+
+        location = "refrigerator"
+        print("You are next to the refrigerator.")
+
+    elif destination == "counter":
+
+        location = "counter"
+        print("You are at the counter.")
+
+    else:
+        print("You can't go there.")
+
+# ------------------------------------------------------------
+# CHECK RECIPE
+# ------------------------------------------------------------
+
+def check_recipe():
+
+    print("\nSANDWICH RECIPE:")
+
+    # Main ingredients
+    print("[{}] Bread".format(
+        "/" if RECIPE["bread"] else " "
+    ))
+
+    print("[{}] Vegetable".format(
+        "/" if RECIPE["vegetable"] else " "
+    ))
+
+    print("[{}] Meat".format(
+        "/" if RECIPE["meat"] else " "
+    ))
+
+    print("[{}] Decoration".format(
+        "/" if RECIPE["decoration"] else " "
+    ))
+
+    print("[{}] Spread".format(
+        "/" if RECIPE["spread"] else " "
+    ))
+
+    # Extra bread requirement
+    if RECIPE["meat"]:
+        print("[{}] Bread".format(
+            "/" if RECIPE["extra_bread"] else " "
+        ))
+
+# ------------------------------------------------------------
+# SEARCHFOR COMMAND
+# ------------------------------------------------------------
+
+def search_for(ingredient):
+
+    ingredient = ingredient.lower().strip()
+
+    if location != "refrigerator":
+        print("You need to be next to the refrigerator.")
+        return
+
+    if ingredient not in INGREDIENTS:
+
+        print("You couldn't find that ingredient.")
+        return
+
+    print(
+        f"You opened the refrigerator and find the "
+        f"{ingredient.capitalize()}s."
+    )
+
+    print()
+
+    # Display available selections
+    for item in INGREDIENTS[ingredient]:
+
+        print(f"[ ] {item}")
+
+    # Remember which ingredient category was searched
+    if ingredient not in found_ingredients:
+        found_ingredients.append(ingredient)
+
+# ------------------------------------------------------------
+# GET COMMAND
+# ------------------------------------------------------------
+
+def get_item(category, selection):
+
+    category = category.lower().strip()
+    selection = selection.strip()
+
+    if category not in INGREDIENTS:
+        print("What ingredient?")
+        return
+
+    # Check whether the ingredient was searched for
+    if category not in found_ingredients:
+        print("You need to SEARCHFOR that ingredient first.")
+        return
+
+    # Check hand capacity
+    if len(inventory) >= MAX_HANDS:
+        print("You can't hold anything else.")
+        return
+
+    # Match selected items regardless of capitalization
+    available = INGREDIENTS[category]
+
+    selected = None
+
+    for item in available:
+
+        if item.lower() == selection.lower():
+            selected = item
+            break
+
+    if selected is None:
+        print("You can't find that selection.")
+        return
+
+    # Prevent duplicate inventory items
+    if selected in inventory:
+        print("You already have that.")
+        return
+
+    inventory.append(selected)
+
+    selected_items[selected] = category
+
+    # Display output
+    if category == "decoration":
+
+        print(
+            f"You have Decoration {selected}. "
+            f"{len(inventory)}/{MAX_HANDS} hands occupied."
+        )
+
+    elif category == "bread":
+
+        print(
+            f"You have the {selected} bread. "
+            f"{len(inventory)}/{MAX_HANDS} hands occupied."
+        )
+
+    else:
+
+        print(
+            f"You have the {selected}. "
+            f"{len(inventory)}/{MAX_HANDS} hands occupied."
+        )
+
+# ------------------------------------------------------------
+# PREPARE COMMAND
+# ------------------------------------------------------------
+
+def prepare(items):
+
+    if location == "refrigerator":
+        print("You can't prepare things in a refrigerator.")
+        return
+
+    if location != "counter":
+        print("You need to be at the counter.")
+        return
+
+    if not inventory:
+        print("You have nothing to prepare.")
+        return
+
+    # Process each item currently held
+    placed = []
+
+    for item in inventory:
+
+        category = selected_items[item]
+
+        # Add item to prepared ingredients
+        if category == "bread":
+
+            if not RECIPE["bread"]:
+                RECIPE["bread"] = True
+            else:
+                RECIPE["extra_bread"] = True
+
+        elif category == "vegetable":
+            RECIPE["vegetable"] = True
+
+        elif category == "meat":
+            RECIPE["meat"] = True
+
+        elif category == "spread":
+            RECIPE["spread"] = True
+
+        elif category == "decoration":
+            RECIPE["decoration"] = True
+
+        placed.append(item)
+
+        prepared.append(item)
+
+    # Display placed ingredients
+    if placed:
+
+        formatted = []
+
+        for item in placed:
+            formatted.append(item.capitalize())
+
+        if len(formatted) == 1:
+            output = formatted[0]
+
+        elif len(formatted) == 2:
+            output = formatted[0] + ", and " + formatted[1]
+
+        else:
+            output = ", ".join(formatted[:-1])
+            output += ", and " + formatted[-1]
+
+        print(f"You place the {output}.")
+
+    # Empty hands after preparation
+    inventory.clear()
+    selected_items.clear()
+
+    check_recipe()
+
+# ------------------------------------------------------------
+# OBSERVE COMMAND
+# ------------------------------------------------------------
+
+def observe():
+
+    print("\nYou observe your surroundings.")
+
+    print("Current location:", location.capitalize())
+
+    print("Items held:", inventory)
+
+    print("Items prepared:", prepared)
+
+# ------------------------------------------------------------
+# IN COMMAND
+# ------------------------------------------------------------
+
+def in_command(destination):
+
+    destination = destination.lower().strip()
+
+    if destination == location:
+        print(f"You are in the {destination}.")
+
+    else:
+        print(f"You are not in the {destination}.")
+
+# ------------------------------------------------------------
+# EAT COMMAND
+# ------------------------------------------------------------
+
+def eat():
+
+    required = [
+        RECIPE["bread"],
+        RECIPE["vegetable"],
+        RECIPE["meat"],
+        RECIPE["spread"],
+        RECIPE["extra_bread"],
+        RECIPE["decoration"]
+    ]
+
+    if not all(required):
+
+        print("You haven't finished making your sandwich.")
+        print("CHECKRECIPE to see what is missing.")
+        return
+
+    print("\nYou take a bite of your sandwich...\n")
+
+    # Random sandwich ending
+    ending = random.randint(1, 3)
+
+    if ending == 1:
+
+        print(
+            "This is the best sandwich. "
+            "But we can always make a better one."
+        )
+
+    elif ending == 2:
+
+        print(
+            "It is as good/disgusting as your general Hygene. "
+            "Do with that information what you must."
+        )
+
+    else:
+
+        print(
+            "You think this is acceptable. "
+            "But I know you can do better."
+        )
+
+    print("\nTHANK YOU FOR PLAYING!")
+
+    exit()
+
+# ------------------------------------------------------------
+# COMMAND PROCESSOR
+# ------------------------------------------------------------
+
+def process_command(command):
+
+    command = command.strip()
+
+    if not command:
+        return
+
+    upper = command.upper()
+
+    # QUIT
+    if upper == "QUIT":
+        print("Leaving the kitchen. Goodbye!")
+        exit()
+
+    # HELP
+    elif upper == "HELP":
+        help_command()
+
+    # CHECKRECIPE
+    elif upper == "CHECKRECIPE":
+        check_recipe()
+
+    # LOOK AROUND
+    elif upper == "LOOK AROUND":
+        look_around()
+
+    # OBSERVE
+    elif upper == "OBSERVE":
+        observe()
+
+    # GOTO
+    elif upper.startswith("GOTO "):
+
+        destination = command[5:]
+        goto(destination)
+
+    # SEARCHFOR
+    elif upper.startswith("SEARCHFOR "):
+
+        ingredient = command[10:]
+        search_for(ingredient)
+
+    # SEARCH (alternative command)
+    elif upper.startswith("SEARCH "):
+
+        ingredient = command[7:].lower()
+
+        if ingredient in INGREDIENTS:
+            print(f"what {ingredient}?")
+
+        else:
+            print("What are you searching for?")
+
+    # GET
+    elif upper.startswith("GET "):
+
+        parts = command.split("SELECT", 1)
+
+        if len(parts) < 2:
+
+            print("What do you want to get?")
+            return
+
+        category = parts[0][4:].strip()
+        selection = parts[1].strip()
+
+        get_item(category, selection)
+
+    # PREPARE
+    elif upper.startswith("PREPARE "):
+
+        prepare(command[8:].split(","))
+
+    # IN
+    elif upper.startswith("IN "):
+
+        destination = command[3:]
+        in_command(destination)
+
+    # EAT
+    elif upper.startswith("EAT"):
+
+        eat()
+
+    # Unknown command
+    else:
+
+        print("I don't understand that command.")
+
+# ------------------------------------------------------------
+# MAIN GAME LOOP
+# ------------------------------------------------------------
+
 def main():
 
-    main_ply = Player(
-        name_str = "Souel",
-        pronouns = Pronouns.MALE
-    )
-    plyobj_str = main_ply.pronouns.object
+    introduction()
 
-    # Locations
-    setting_blocks = [
-        Block("in the middle of a clearing"),
-        Block("at the top of a mountain"),
-        Block("at the office"),
-        Block("under a bus"),
-        Block("in a parking lot"),
-        Block("at church")
-    ]
+    while True:
 
-    # Times of day
-    time_blocks = [
-        Block("early morning"),
-        Block("late morning"),
-        Block("noon"),
-        Block("afternoon"),
-        Block("evening"),
-        Block("night")
-    ]
+        try:
 
-    # Character archetypes
-    archetype_blocks = [
-        Block("thinker"),
-        Block("fighter"),
-        Block("go-getter"),
-        Block("explorer"),
-        Block("dumbass"),
-        Block("glutton"),
-        # Block("lustful"),
-        # Block("kind")
-    ]
+            command = input("\n>: ")
 
-    # Events
-    event_blocks = [
-        Block(f"an old woman approaches {plyobj_str}"),
-        Block(f"three men wearing trench coats stare at {plyobj_str}"),
-        Block(f"an overweight woman complains at {plyobj_str}"),
-        Block(f"a stranger behaves passive-aggressively towards {plyobj_str}"),
-        Block(f"a hooded figure approaches {plyobj_str}"),
-        Block(f"a familiar voice greets {plyobj_str}")
-    ]
+            process_command(command)
 
-    # Feelings
-    feeling_blocks = [
-        Block("defeated"),
-        Block("happy"),
-        Block("sad"),
-        Block("exciting"),
-        Block("refreshing"),
-        Block("dissatisfied"),
-        Block("desperate")
-    ]
+        except KeyboardInterrupt:
 
-    # Selection definitions
-    time_select = OptionSelection(
-        time_blocks,
-        "what time of day is it?",
-        "it is"
-    )
-
-    setting_select = OptionSelection(
-        setting_blocks,
-        "where is this character?",
-        "is"
-    )
-
-    archetype_select = OptionSelection(
-        archetype_blocks,
-        "what kind of person are they?"
-    )
-
-    event_select = OptionSelection(
-        event_blocks,
-        "as they get to their feet..."
-    )
-
-    feeling_select = OptionSelection(
-        feeling_blocks,
-        "how do they feel?",
-        "feels"
-    )
-
-    # Create chapter
-    c1_ch = Chapter(
-        main_ply,
-        tod_select=time_select,
-        place_select=setting_select,
-        ev0_select=event_select,
-        feel_select=feeling_select,
-        player_select=archetype_select
-    )
-
-    narrat = Narrative(main_ply, c1_ch)
-    menu = Menu(main_ply)
-    
-    t1 = threading.Thread(target=executeMenu, args=(menu,))
-    t2 = threading.Thread(target=executeNarrative, args=(narrat,))
-
-    t1.start()
-    t2.start()
-
-    try:
-
-        console_listener(narrat, menu)
-
-    except KeyboardInterrupt:
-        print("\nInterrupt received. Shutting down...")
-
-    finally:
-        shutdown_event.set()
-        narrative_active.set()
-        menu_active.set()
-
-        t1.join()
-        t2.join()
-
-        print("Bye!")
-
-    # Display chapter
-
-lock = threading.Lock()
-
-def console_listener(narrative, menu):
-    global current_mode
-
-    while not shutdown_event.is_set():
-        command = input("> ")
-
-        if command.lower() == "q":
-                #1 stop both threads
-                shutdown_event.set()
-                narrative_active.set()
-                menu_active.set()
-    
-                break
-                #2 quitting
-        
-        elif command.lower() == "m":
-            if current_mode == "narrative":
-                current_mode = "menu"
-
-                narrative_active.clear()
-                menu_active.set()
-                
-                print("\nYou are now in the menu")
-            else:
-                current_mode = "narrative"
-                menu_active.clear()
-                narrative_active.set()
-                print("\nBack to the story...")
-        
-     
-                
-        elif current_mode == "narrative":
-                # inject the input to the narrative or the menu
-            narrative.handle_input(command)
-        elif current_mode == "menu":
-            menu.handle_input(command)
-
-narrative_active = threading.Event()
-menu_active = threading.Event()
-shutdown_event = threading.Event()
-
-narrative_active.set()
-menu_active.clear()
-
-def executeNarrative(narrative):
-    while not shutdown_event.is_set():
-        narrative_active.wait()
-        
-        if shutdown_event.is_set():
-            break
-        narrative_active.clear()
-        narrative.display()
-        
-
-def executeMenu(menu):
-    while not shutdown_event.is_set():
-
-        menu_active.wait()
-
-        if shutdown_event.is_set():
+            print("\nGame interrupted. Goodbye!")
             break
 
-        menu_active.clear()
-        menu.display()
+        except Exception as error:
+
+            print("Something went wrong:", error)
 
 
-if __name__ == '__main__':
+# ------------------------------------------------------------
+# START GAME
+# ------------------------------------------------------------
+
+if __name__ == "__main__":
+
     main()
+
